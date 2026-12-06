@@ -1,0 +1,84 @@
+import { useRef, useState } from 'react'
+import { useStore, type Backup } from '../store'
+
+export function Settings() {
+  const { activities, records, saveActivity, exportData, importData } = useStore()
+  const file = useRef<HTMLInputElement>(null)
+  const [message, setMessage] = useState('')
+  const archived = activities.filter((a) => a.archived)
+
+  const doExport = () => {
+    const blob = new Blob([JSON.stringify(exportData())], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `time-tracker-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const doImport = async (f: File) => {
+    try {
+      const data = JSON.parse(await f.text()) as Backup
+      if (!confirm(`Заменить все текущие данные данными из файла (записей: ${data.records?.length ?? 0})?`)) return
+      await importData(data)
+      setMessage('Данные загружены.')
+    } catch (e) {
+      setMessage(`Не получилось: ${e instanceof Error ? e.message : 'файл не читается'}`)
+    }
+  }
+
+  return (
+    <div className="settings">
+      <h2>Данные</h2>
+      <div className="card pad">
+        <p>
+          Все данные хранятся только на этом устройстве: занятий — {activities.length}, записей — {records.length}. Сохраняй копию время от времени:
+          браузер может очистить хранилище сайта.
+        </p>
+        <div className="row">
+          <button className="btn primary" onClick={doExport}>
+            Сохранить копию
+          </button>
+          <button className="btn" onClick={() => file.current?.click()}>
+            Загрузить из копии
+          </button>
+        </div>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) doImport(f)
+          }}
+        />
+        {message && <p className="hint">{message}</p>}
+      </div>
+
+      {archived.length > 0 && (
+        <>
+          <h2>Скрытые занятия</h2>
+          <div className="card list">
+            {archived.map((a) => (
+              <div key={a.id} className="stat-row">
+                <div className="stat-icon" style={{ background: a.color }}>
+                  {a.icon}
+                </div>
+                <div className="stat-main">
+                  <div className="stat-line">
+                    <span className="stat-name">{a.name}</span>
+                    <button className="btn small" onClick={() => saveActivity({ ...a, archived: false })}>
+                      Вернуть
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
