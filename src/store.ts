@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { create } from 'zustand'
 import { switchTo, type Change } from './model/logic'
-import { newId, type Activity, type Rec } from './model/types'
+import { nearestColor, newId, type Activity, type Rec } from './model/types'
 
 class DB extends Dexie {
   activities!: Table<Activity, string>
@@ -16,7 +16,7 @@ const db = new DB()
 
 const DEFAULTS: Array<[string, string, string]> = [
   ['Работа', '💼', '#2563eb'],
-  ['Сон', '😴', '#7c3aed'],
+  ['Сон', '😴', '#9333ea'],
   ['Еда', '🍽️', '#ea580c'],
   ['Спорт', '🏃', '#16a34a'],
   ['Отдых', '🎮', '#db2777'],
@@ -63,6 +63,12 @@ export const useStore = create<State>((set, get) => ({
     if (activities.length === 0 && records.length === 0) {
       activities = DEFAULTS.map(([name, icon, color], order) => ({ id: newId(), name, icon, color, order, archived: false }))
       await db.activities.bulkPut(activities)
+    }
+    // Цвета не из нынешней палитры (после её смены) заменяем ближайшими.
+    const recolored = activities.filter((a) => nearestColor(a.color) !== a.color).map((a) => ({ ...a, color: nearestColor(a.color) }))
+    if (recolored.length > 0) {
+      activities = activities.map((a) => recolored.find((r) => r.id === a.id) ?? a)
+      await db.activities.bulkPut(recolored)
     }
     set({ ready: true, activities: activities.sort(byOrder), records })
     // Просим браузер не вычищать хранилище при нехватке места.
@@ -117,13 +123,14 @@ export const useStore = create<State>((set, get) => ({
       throw new Error('Это не файл резервной копии трекера')
     }
     const records = [...data.records].sort(byStart)
+    const imported = data.activities.map((a) => ({ ...a, color: nearestColor(a.color) }))
     await db.transaction('rw', db.activities, db.records, async () => {
       await db.activities.clear()
       await db.records.clear()
-      await db.activities.bulkPut(data.activities)
+      await db.activities.bulkPut(imported)
       await db.records.bulkPut(records)
     })
-    set({ activities: [...data.activities].sort(byOrder), records })
+    set({ activities: imported.sort(byOrder), records })
   },
 }))
 

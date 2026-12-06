@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COLORS, ICONS, MAIN_COLORS, PALETTE_COLUMNS, inkOn, newId, type Activity } from '../model/types'
+import { GRAY_COLORS, HUE_COLORS, MAIN_COLORS, PALETTE_COLUMNS, ICONS, newId, type Activity } from '../model/types'
 import { useStore } from '../store'
 import { EmojiPicker } from './EmojiPicker'
 import { Sheet } from './Sheet'
@@ -7,7 +7,7 @@ import { Sheet } from './Sheet'
 /** Цвет для нового занятия: первый из насыщенных тонов, который ещё не занят. */
 function freeColor(used: string[]): string {
   // Берём тона через один-два по кругу, чтобы соседние занятия заметно различались.
-  const order = MAIN_COLORS.map((_, i) => MAIN_COLORS[(i * 5 + 7) % MAIN_COLORS.length])
+  const order = MAIN_COLORS.map((_, i) => MAIN_COLORS[(i * 5 + 5) % MAIN_COLORS.length])
   return order.find((c) => !used.includes(c)) ?? order[used.length % order.length]
 }
 
@@ -47,12 +47,13 @@ export function ActivityEditor({ activity, onClose }: { activity: Activity | nul
         </div>
 
         <div className="label">Цвет</div>
-        <div className="swatches" style={{ gridTemplateColumns: `repeat(${PALETTE_COLUMNS}, 1fr)` }}>
-          {/* Цвет не из палитры (у старых занятий) показываем отдельным квадратиком. */}
-          {(COLORS.includes(color) ? COLORS : [color, ...COLORS]).map((c) => (
-            <button key={c} className={'swatch' + (c === color ? ' on' : '')} style={{ background: c, color: inkOn(c) }} onClick={() => setColor(c)} aria-label={c} />
-          ))}
-        </div>
+        {[HUE_COLORS, GRAY_COLORS].map((colors, i) => (
+          <div key={i} className="swatches" style={{ gridTemplateColumns: `repeat(${PALETTE_COLUMNS}, 1fr)` }}>
+            {colors.map((c) => (
+              <button key={c} className={'swatch' + (c === color ? ' on' : '')} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
+            ))}
+          </div>
+        ))}
 
         <div className="label">Иконка</div>
         <EmojiPicker value={icon} onChange={setIcon} />

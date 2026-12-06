@@ -18,32 +18,47 @@ export interface Rec {
   end: number | null
 }
 
-// Палитра как во FreeMoney: тона Tailwind по кругу спектра и нейтральный серый, по 4 оттенка (300–600).
+// Палитра: 12 тонов по 5 оттенков (от светлого к тёмному) и серая шкала от белого до чёрного.
 const HUES = [
-  ['#fca5a5', '#f87171', '#ef4444', '#dc2626'], // red
-  ['#fdba74', '#fb923c', '#f97316', '#ea580c'], // orange
-  ['#fcd34d', '#fbbf24', '#f59e0b', '#d97706'], // amber
-  ['#fde047', '#facc15', '#eab308', '#ca8a04'], // yellow
-  ['#bef264', '#a3e635', '#84cc16', '#65a30d'], // lime
-  ['#86efac', '#4ade80', '#22c55e', '#16a34a'], // green
-  ['#6ee7b7', '#34d399', '#10b981', '#059669'], // emerald
-  ['#5eead4', '#2dd4bf', '#14b8a6', '#0d9488'], // teal
-  ['#67e8f9', '#22d3ee', '#06b6d4', '#0891b2'], // cyan
-  ['#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7'], // sky
-  ['#93c5fd', '#60a5fa', '#3b82f6', '#2563eb'], // blue
-  ['#a5b4fc', '#818cf8', '#6366f1', '#4f46e5'], // indigo
-  ['#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed'], // violet
-  ['#d8b4fe', '#c084fc', '#a855f7', '#9333ea'], // purple
-  ['#f0abfc', '#e879f9', '#d946ef', '#c026d3'], // fuchsia
-  ['#f9a8d4', '#f472b6', '#ec4899', '#db2777'], // pink
-  ['#fda4af', '#fb7185', '#f43f5e', '#e11d48'], // rose
-  ['#cbd5e1', '#94a3b8', '#64748b', '#475569'], // slate
+  ['#fca5a5', '#f87171', '#ef4444', '#dc2626', '#b91c1c'], // красный
+  ['#fdba74', '#fb923c', '#f97316', '#ea580c', '#c2410c'], // оранжевый
+  ['#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309'], // янтарный
+  ['#bef264', '#a3e635', '#84cc16', '#65a30d', '#4d7c0f'], // лаймовый
+  ['#86efac', '#4ade80', '#22c55e', '#16a34a', '#15803d'], // зелёный
+  ['#5eead4', '#2dd4bf', '#14b8a6', '#0d9488', '#0f766e'], // бирюзовый
+  ['#67e8f9', '#22d3ee', '#06b6d4', '#0891b2', '#0e7490'], // голубой
+  ['#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8'], // синий
+  ['#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca'], // индиго
+  ['#d8b4fe', '#c084fc', '#a855f7', '#9333ea', '#7e22ce'], // фиолетовый
+  ['#f9a8d4', '#f472b6', '#ec4899', '#db2777', '#be185d'], // розовый
+  ['#d6b99a', '#b08968', '#8d6e4f', '#6f5238', '#54402b'], // коричневый
 ]
-/** В сетке 9 колонок: каждый оттенок занимает две строки, получается радуга от светлых к тёмным. */
-export const PALETTE_COLUMNS = 9
-export const COLORS = [0, 1, 2, 3].flatMap((shade) => HUES.map((h) => h[shade]))
+/** В сетке столбец — тон, строка — оттенок. */
+export const PALETTE_COLUMNS = HUES.length
+export const HUE_COLORS = [0, 1, 2, 3, 4].flatMap((shade) => HUES.map((h) => h[shade]))
+export const GRAY_COLORS = ['#ffffff', '#f3f4f6', '#e5e7eb', '#d1d5db', '#9ca3af', '#6b7280', '#4b5563', '#374151', '#27303f', '#1f2937', '#111827', '#000000']
+export const COLORS = [...HUE_COLORS, ...GRAY_COLORS]
 /** Насыщенные тона — из них берётся цвет для нового занятия. */
 export const MAIN_COLORS = HUES.map((h) => h[3])
+
+const rgb = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+
+/** Ближайший цвет палитры — для занятий, созданных до её смены. */
+export function nearestColor(color: string): string {
+  if (COLORS.includes(color) || !/^#[0-9a-f]{6}$/i.test(color)) return COLORS.includes(color) ? color : MAIN_COLORS[7]
+  const [r, g, b] = rgb(color)
+  let best = COLORS[0]
+  let bestD = Infinity
+  for (const c of COLORS) {
+    const [r2, g2, b2] = rgb(c)
+    const d = (r - r2) ** 2 + (g - g2) ** 2 + (b - b2) ** 2
+    if (d < bestD) {
+      bestD = d
+      best = c
+    }
+  }
+  return best
+}
 
 /** Цвет текста, читаемый на фоне color: белый на тёмных тонах, тёмный на светлых. */
 export function inkOn(color: string): string {
