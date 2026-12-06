@@ -5,6 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 // Приложение живёт на GitHub Pages по адресу /time-tracker/.
 export default defineConfig({
   base: '/time-tracker/',
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) ?? 'dev'),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     VitePWA({

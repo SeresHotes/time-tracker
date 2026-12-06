@@ -1,11 +1,21 @@
 import { useRef, useState } from 'react'
 import { useStore, type Backup } from '../store'
+import { checkForUpdate } from '../update'
 
 export function Settings() {
   const { activities, records, saveActivity, exportData, importData } = useStore()
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
+  const [updateMsg, setUpdateMsg] = useState('')
   const archived = activities.filter((a) => a.archived)
+
+  const update = async () => {
+    setUpdateMsg('Проверяю…')
+    const r = await checkForUpdate()
+    setUpdateMsg(
+      r === 'updating' ? 'Скачиваю новую версию, приложение перезагрузится…' : r === 'latest' ? 'У вас последняя версия' : 'Не удалось проверить (нет интернета?)',
+    )
+  }
 
   const doExport = () => {
     const blob = new Blob([JSON.stringify(exportData())], { type: 'application/json' })
@@ -79,6 +89,19 @@ export function Settings() {
           </div>
         </>
       )}
+
+      <h2>Приложение</h2>
+      <div className="card pad">
+        <p>
+          Версия {__APP_VERSION__} от {new Date(__BUILD_TIME__).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}
+        </p>
+        <div className="row center">
+          <button className="btn primary" onClick={update}>
+            Обновить
+          </button>
+          {updateMsg && <span className="hint">{updateMsg}</span>}
+        </div>
+      </div>
     </div>
   )
 }

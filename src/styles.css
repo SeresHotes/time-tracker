@@ -168,3 +168,6 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .stat-line.sub { font-size: 0.78rem; color: var(--text-2); }
 .meter { height: 4px; border-radius: 2px; background: var(--surface-2); margin: 6px 0 5px; overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 2px; }
+.row.center { align-items: center; margin-top: 0; }
+.row.center .btn { flex: none; }
+.row.center .hint { margin: 0; }
