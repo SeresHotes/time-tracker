@@ -19,6 +19,7 @@ async function render(page, size, file, maskable) {
 ;(async () => {
   const browser = await chromium.launch()
   const page = await browser.newPage()
+  await render(page, 64, 'icon-64.png', false)
   await render(page, 192, 'icon-192.png', false)
   await render(page, 512, 'icon-512.png', false)
   await render(page, 512, 'icon-maskable-512.png', true)
