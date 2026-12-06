@@ -17,8 +17,9 @@ export default defineConfig({
         lang: 'ru',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '.',
-        scope: '.',
+        id: '/time-tracker/',
+        start_url: '/time-tracker/',
+        scope: '/time-tracker/',
         background_color: '#14161a',
         theme_color: '#14161a',
         icons: [
