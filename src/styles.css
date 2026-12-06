@@ -61,7 +61,7 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .now-card { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 16px; border-radius: 18px; background: var(--surface); }
 .now-icon { font-size: 2rem; }
 .now-text { flex: 1; min-width: 0; }
-.now-name { font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-name { font-size: 1.15rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .now-since { font-size: 0.85rem; opacity: 0.85; }
 .now-timer { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .now-idle { color: var(--text-2); }
@@ -70,7 +70,7 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .tile:active { transform: scale(0.96); }
 .tile.on { outline: 3px solid var(--text); outline-offset: 2px; }
 .tile-icon { font-size: 1.9rem; line-height: 1.1; }
-.tile-name { font-size: 0.85rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-name { font-size: 0.85rem; font-weight: 600; line-height: 1.15; max-width: 100%; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
 .tile-timer { font-size: 0.8rem; font-variant-numeric: tabular-nums; opacity: 0.9; }
 .tile.add { background: none; border: 2px dashed var(--line-strong); color: var(--text-2); }
 
@@ -94,7 +94,7 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
 .pick { display: flex; align-items: center; gap: 6px; padding: 12px 10px; border-radius: 12px; color: #fff; font-weight: 600; font-size: 0.9rem; min-width: 0; }
 .pick.on { outline: 3px solid var(--text); outline-offset: 2px; }
-.pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-name { line-height: 1.15; text-align: left; overflow-wrap: anywhere; hyphens: auto; }
 
 /* Расписание */
 .timeline { height: 100%; display: flex; flex-direction: column; }
