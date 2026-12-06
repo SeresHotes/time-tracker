@@ -239,7 +239,11 @@ select.input { appearance: auto; }
 .diag { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: var(--bg); font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
 .tiles-head { display: flex; justify-content: flex-end; margin-top: 12px; }
 .tiles-head + .tiles { margin-top: 8px; }
-.tiles.editing .tile:not(.add) { outline: 2px dashed var(--text); outline-offset: 2px; }
+.tiles.moving .tile { touch-action: none; cursor: grab; outline: 2px dashed var(--text); outline-offset: 2px; }
+.tiles.moving .tile:active { transform: none; }
+.tile.ghost { opacity: 0.25; }
+.tile.floating { position: fixed; z-index: 40; pointer-events: none; transform: scale(1.06); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+.add .tile-name { font-size: 0.85rem; max-height: none; }
 .emoji-picker { display: flex; flex-direction: column; gap: 8px; }
 .emoji-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .emoji-tab { flex: 1 0 36px; height: 36px; font-size: 1.1rem; border-bottom: 2px solid transparent; opacity: 0.6; }

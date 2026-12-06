@@ -13,7 +13,7 @@ function freeColor(used: string[]): string {
 
 /** Создание и правка занятия: название, иконка, цвет. */
 export function ActivityEditor({ activity, onClose }: { activity: Activity | null; onClose: () => void }) {
-  const { activities, records, saveActivity, removeActivity, moveActivity } = useStore()
+  const { activities, records, saveActivity, removeActivity } = useStore()
   const [name, setName] = useState(activity?.name ?? '')
   const [icon, setIcon] = useState(activity?.icon ?? ICONS[0])
   const [color, setColor] = useState(() => activity?.color ?? freeColor(activities.map((a) => a.color)))
@@ -56,17 +56,6 @@ export function ActivityEditor({ activity, onClose }: { activity: Activity | nul
 
         <div className="label">Иконка</div>
         <EmojiPicker value={icon} onChange={setIcon} />
-
-        {activity && (
-          <div className="row">
-            <button className="btn" onClick={() => moveActivity(activity.id, -1)}>
-              ← Левее
-            </button>
-            <button className="btn" onClick={() => moveActivity(activity.id, 1)}>
-              Правее →
-            </button>
-          </div>
-        )}
 
         <div className="row">
           {activity && (

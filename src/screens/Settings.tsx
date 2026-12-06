@@ -48,8 +48,7 @@ export function Settings() {
       <h2>Данные</h2>
       <div className="card pad">
         <p>
-          Все данные хранятся только на этом устройстве: занятий — {activities.length}, записей — {records.length}. Сохраняй копию время от времени:
-          браузер может очистить хранилище сайта.
+          Данные хранятся только на этом устройстве: занятий — {activities.length}, записей — {records.length}.
         </p>
         <div className="row">
           <button className="btn primary" onClick={doExport}>
@@ -96,7 +95,7 @@ export function Settings() {
           <span>Когда показывать ручки</span>
           <select className="input" value={prefs.handleShow} onChange={(e) => prefs.set({ handleShow: e.target.value as Prefs['handleShow'] })}>
             <option value="always">Всегда</option>
-            <option value="selected">Только у выбранной записи (первый тап выбирает, второй открывает)</option>
+            <option value="selected">Только у выбранной записи</option>
           </select>
         </label>
       </div>

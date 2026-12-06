@@ -124,7 +124,6 @@ export function Stats({ onOpenDay }: { onOpenDay: (day: number) => void }) {
                 <span key={d.day}>{span === 7 ? fmtWeekday(d.day) : (days.length - 1 - i) % 5 === 0 ? new Date(d.day).getDate() : ''}</span>
               ))}
             </div>
-            <div className="chart-note">Нажми на столбик, чтобы открыть день</div>
           </div>
         )}
       </div>

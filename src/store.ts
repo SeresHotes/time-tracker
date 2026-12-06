@@ -42,7 +42,8 @@ interface State {
   saveActivity(a: Activity): void
   /** Удаляет занятие; если у него есть записи — только прячет в архив. */
   removeActivity(id: string): void
-  moveActivity(id: string, dir: -1 | 1): void
+  /** Новый порядок занятий на главном экране. */
+  reorderActivities(ids: string[]): void
   exportData(): Backup
   importData(data: Backup): Promise<void>
 }
@@ -98,15 +99,12 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 
-  moveActivity(id, dir) {
-    const visible = get().activities.filter((a) => !a.archived)
-    const i = visible.findIndex((a) => a.id === id)
-    const j = i + dir
-    if (i < 0 || j < 0 || j >= visible.length) return
-    const a = { ...visible[i], order: visible[j].order }
-    const b = { ...visible[j], order: visible[i].order }
-    set({ activities: [...get().activities.filter((x) => x.id !== a.id && x.id !== b.id), a, b].sort(byOrder) })
-    db.activities.bulkPut([a, b]).catch(fail)
+  reorderActivities(ids) {
+    const index = new Map(ids.map((id, i) => [id, i]))
+    // Скрытые занятия уходят в конец, сохраняя свой порядок между собой.
+    const activities = get().activities.map((a) => ({ ...a, order: index.get(a.id) ?? ids.length + a.order }))
+    set({ activities: activities.sort(byOrder) })
+    db.activities.bulkPut(activities).catch(fail)
   },
 
   exportData() {
