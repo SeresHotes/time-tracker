@@ -2,6 +2,7 @@ import { nudge, type Range } from '../model/logic'
 import { MIN, fmtDate, fmtDur, fmtTime } from '../model/time'
 import type { Rec } from '../model/types'
 import { useStore } from '../store'
+import { FitText } from './FitText'
 import { Sheet } from './Sheet'
 
 interface Props {
@@ -61,7 +62,7 @@ export function RecordDialog({ rec, range, now, onRange, onPick, onDelete, onClo
             .map((a) => (
               <button key={a.id} className={'pick' + (a.id === rec?.activityId ? ' on' : '')} style={{ background: a.color }} onClick={() => onPick(a.id)}>
                 <span className="pick-icon">{a.icon}</span>
-                <span className="pick-name">{a.name}</span>
+                <FitText className="pick-name" text={a.name} max={14.5} />
               </button>
             ))}
         </div>

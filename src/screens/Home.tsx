@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { FitText } from '../components/FitText'
 import { ActivityEditor } from '../components/ActivityEditor'
 import { useNow } from '../hooks'
 import { activeOf } from '../model/logic'
@@ -83,7 +84,7 @@ export function Home() {
             return (
               <button key={a.id} className={'tile' + (on ? ' on' : '')} style={{ background: a.color }} {...handlers(a)}>
                 <span className="tile-icon">{a.icon}</span>
-                <span className="tile-name">{a.name}</span>
+                <FitText className="tile-name" text={a.name} max={13.5} />
                 {on && <span className="tile-timer">{fmtTimer(now - active.start)}</span>}
               </button>
             )
