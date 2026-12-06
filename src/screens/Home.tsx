@@ -6,12 +6,14 @@ import { fmtDay, fmtTime, fmtTimer, startOfDay } from '../model/time'
 import type { Activity } from '../model/types'
 import { activityOf, useStore } from '../store'
 
-const LONG_PRESS = 500
+const LONG_PRESS = 300
 
 export function Home() {
   const { activities, records, toggle } = useStore()
   const now = useNow(1000)
   const [editing, setEditing] = useState<Activity | 'new' | null>(null)
+  /** Режим правки: нажатие на занятие открывает его настройки. */
+  const [editMode, setEditMode] = useState(false)
   const press = useRef<{ timer: number; fired: boolean } | null>(null)
 
   const active = activeOf(records)
@@ -33,7 +35,9 @@ export function Home() {
       press.current = null
       if (!p) return
       clearTimeout(p.timer)
-      if (!p.fired) toggle(a.id)
+      if (p.fired) return
+      if (editMode) setEditing(a)
+      else toggle(a.id)
     },
     onPointerLeave: () => {
       if (press.current) clearTimeout(press.current.timer)
@@ -66,7 +70,12 @@ export function Home() {
         )}
       </div>
 
-      <div className="tiles">
+      <div className="tiles-head">
+        <button className={'btn small' + (editMode ? ' primary' : '')} onClick={() => setEditMode(!editMode)}>
+          {editMode ? 'Готово' : 'Изменить занятия'}
+        </button>
+      </div>
+      <div className={'tiles' + (editMode ? ' editing' : '')}>
         {activities
           .filter((a) => !a.archived)
           .map((a) => {
@@ -84,7 +93,11 @@ export function Home() {
           <span className="tile-name">Добавить</span>
         </button>
       </div>
-      <p className="hint">Нажатие переключает занятие, повторное — останавливает. Долгое нажатие открывает настройки занятия.</p>
+      <p className="hint">
+        {editMode
+          ? 'Нажми на занятие, чтобы изменить его название, иконку или цвет.'
+          : 'Нажатие переключает занятие, повторное — останавливает. Чтобы настроить занятие, удержи его или нажми «Изменить занятия».'}
+      </p>
 
       {editing && <ActivityEditor activity={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>

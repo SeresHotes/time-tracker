@@ -86,10 +86,6 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .swatch { aspect-ratio: 1; border-radius: 50%; max-width: 44px; width: 100%; justify-self: center; }
 .swatch.on { outline: 3px solid var(--text); outline-offset: 2px; }
-.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 10px; }
-.icon-pick { aspect-ratio: 1; border-radius: 10px; font-size: 1.35rem; }
-.icon-pick.on { background: var(--surface-2); outline: 2px solid var(--accent); }
-
 .rec-sub { color: var(--text-2); font-size: 0.9rem; margin-bottom: 12px; }
 .time-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .time-label { width: 62px; color: var(--text-2); font-size: 0.9rem; }
@@ -232,3 +228,17 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .field span { display: block; font-size: 0.85rem; color: var(--text-2); margin-bottom: 6px; }
 select.input { appearance: auto; }
 .diag { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: var(--bg); font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
+.tiles-head { display: flex; justify-content: flex-end; margin-top: 12px; }
+.tiles-head + .tiles { margin-top: 8px; }
+.tiles.editing .tile:not(.add) { outline: 2px dashed var(--text); outline-offset: 2px; }
+.emoji-picker { display: flex; flex-direction: column; gap: 8px; }
+.emoji-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.emoji-tab { flex: 1 0 36px; height: 36px; font-size: 1.1rem; border-bottom: 2px solid transparent; opacity: 0.6; }
+.emoji-tab.on { border-bottom-color: var(--accent); opacity: 1; }
+.emoji-scroll { position: relative; height: min(30vh, 260px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.emoji-section { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.emoji-section h3 { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin: 6px 4px; }
+.emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; }
+.emoji-item { aspect-ratio: 1; font-size: 1.4rem; border: 1px solid transparent; border-radius: 10px; display: grid; place-items: center; }
+.emoji-item.on { border-color: var(--accent); background: var(--surface-2); }
+.emoji-scroll .hint { text-align: center; }

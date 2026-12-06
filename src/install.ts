@@ -48,16 +48,22 @@ export async function diagnose(): Promise<string> {
   }
   const sw = await navigator.serviceWorker?.getRegistration()
   // Где теряется ссылка: в кэше service worker, по дороге из сети или уже в самой странице.
-  const hasLink = async (url: string) => {
+  let networkHead = ''
+  const hasLink = async (url: string, keepHead = false) => {
     try {
       const r = await fetch(url, { cache: 'no-store' })
-      return /rel="manifest"/.test(await r.text()) ? 'есть' : 'НЕТ'
+      const html = await r.text()
+      if (keepHead) {
+        const via = ['server', 'via', 'x-served-by', 'age', 'last-modified'].map((h) => `${h}: ${r.headers.get(h) ?? '—'}`).join('; ')
+        networkHead = `Ответ сети (${r.status}, ${html.length} симв.; ${via}):\n${html.slice(0, 1500)}`
+      }
+      return /rel=["']?manifest/.test(html) ? 'есть' : 'НЕТ'
     } catch {
       return 'не загрузилась'
     }
   }
   const fromCache = await hasLink(import.meta.env.BASE_URL)
-  const fromNetwork = await hasLink(`${import.meta.env.BASE_URL}index.html?nocache=${Date.now()}`)
+  const fromNetwork = await hasLink(`${import.meta.env.BASE_URL}index.html?nocache=${Date.now()}`, true)
   return [
     `Ссылка на манифест в странице: ${manifestLinkWasPresent ? 'была' : 'НЕ БЫЛО, добавлена приложением'}`,
     `Ссылка в странице из кэша приложения: ${fromCache}, из сети: ${fromNetwork}`,
@@ -67,6 +73,8 @@ export async function diagnose(): Promise<string> {
     `Запущено как приложение: ${useInstall.getState().installed ? 'да' : 'нет'}`,
     `Адрес: ${location.href}`,
     `Окно верхнего уровня: ${window.top === window ? 'да' : 'нет (страница встроена в другую)'}`,
+    `Версия: ${__APP_VERSION__}`,
     navigator.userAgent,
+    networkHead,
   ].join('\n')
 }

@@ -11,6 +11,7 @@ export function Settings() {
   const prefs = usePrefs()
   const canInstall = useInstall((s) => s.prompt !== null)
   const [diag, setDiag] = useState('')
+  const [copied, setCopied] = useState(false)
   const [updateMsg, setUpdateMsg] = useState('')
   const archived = activities.filter((a) => a.archived)
 
@@ -140,11 +141,25 @@ export function Settings() {
               Установить приложение
             </button>
           )}
-          <button className="btn" onClick={async () => setDiag(await diagnose())}>
+          <button className="btn" onClick={async () => {
+            setCopied(false)
+            setDiag(await diagnose())
+          }}>
             Диагностика установки
           </button>
         </div>
-        {diag && <pre className="diag">{diag}</pre>}
+        {diag && (
+          <>
+            <button
+              className="btn small"
+              style={{ marginTop: 12 }}
+              onClick={() => navigator.clipboard.writeText(diag).then(() => setCopied(true), () => setCopied(false))}
+            >
+              {copied ? 'Скопировано' : 'Скопировать'}
+            </button>
+            <pre className="diag">{diag}</pre>
+          </>
+        )}
       </div>
     </div>
   )

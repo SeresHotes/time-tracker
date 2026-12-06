@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { COLORS, ICONS, newId, type Activity } from '../model/types'
 import { useStore } from '../store'
+import { EmojiPicker } from './EmojiPicker'
 import { Sheet } from './Sheet'
-
-/** Последний видимый символ строки (эмодзи может состоять из нескольких кодов). */
-function lastGrapheme(text: string): string {
-  const parts = [...new Intl.Segmenter().segment(text.trim())]
-  return parts[parts.length - 1]?.segment ?? ''
-}
 
 /** Создание и правка занятия: название, иконка, цвет. */
 export function ActivityEditor({ activity, onClose }: { activity: Activity | null; onClose: () => void }) {
@@ -52,14 +47,7 @@ export function ActivityEditor({ activity, onClose }: { activity: Activity | nul
         </div>
 
         <div className="label">Иконка</div>
-        <div className="icons">
-          {ICONS.map((i) => (
-            <button key={i} className={'icon-pick' + (i === icon ? ' on' : '')} onClick={() => setIcon(i)}>
-              {i}
-            </button>
-          ))}
-        </div>
-        <input className="input" placeholder="или свой эмодзи" value={ICONS.includes(icon) ? '' : icon} onChange={(e) => setIcon(lastGrapheme(e.target.value) || ICONS[0])} />
+        <EmojiPicker value={icon} onChange={setIcon} />
 
         {activity && (
           <div className="row">
