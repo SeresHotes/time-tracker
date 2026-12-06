@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { diagnose, install, useInstall } from '../install'
 import { HANDLE_STYLES, usePrefs, type Prefs } from '../prefs'
 import { useStore, type Backup } from '../store'
 import { checkForUpdate } from '../update'
@@ -8,6 +9,8 @@ export function Settings() {
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const prefs = usePrefs()
+  const canInstall = useInstall((s) => s.prompt !== null)
+  const [diag, setDiag] = useState('')
   const [updateMsg, setUpdateMsg] = useState('')
   const archived = activities.filter((a) => a.archived)
 
@@ -131,6 +134,17 @@ export function Settings() {
           </button>
           {updateMsg && <span className="hint">{updateMsg}</span>}
         </div>
+        <div className="row">
+          {canInstall && (
+            <button className="btn primary" onClick={install}>
+              Установить приложение
+            </button>
+          )}
+          <button className="btn" onClick={async () => setDiag(await diagnose())}>
+            Диагностика установки
+          </button>
+        </div>
+        {diag && <pre className="diag">{diag}</pre>}
       </div>
     </div>
   )

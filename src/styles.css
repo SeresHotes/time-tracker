@@ -231,3 +231,4 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .field:last-child { margin-bottom: 0; }
 .field span { display: block; font-size: 0.85rem; color: var(--text-2); margin-bottom: 6px; }
 select.input { appearance: auto; }
+.diag { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: var(--bg); font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
