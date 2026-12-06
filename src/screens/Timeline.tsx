@@ -368,7 +368,9 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
           {visible.map((r, i) => {
             const a = activityOf(activities, r.activityId)
             const end = endOf(r, now)
-            const h = Math.max(3, (end - r.start) * PX_MS)
+            // Целые пиксели: иначе края соседних записей и их ручки расходятся на пиксель.
+            const top = Math.round(yOf(end))
+            const h = Math.max(3, Math.round(yOf(r.start)) - top)
             const isSelected = selected === r.id
             const withHandles = prefs.handleShow === 'always' || isSelected
             const prev = visible[i - 1]
@@ -390,7 +392,7 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
                 key={r.id}
                 data-rec
                 className={cls.filter(Boolean).join(' ')}
-                style={{ top: yOf(end), height: h, background: a.color, '--c': a.color } as React.CSSProperties}
+                style={{ top, height: h, background: a.color, '--c': a.color } as React.CSSProperties}
                 onClick={() => {
                   if (prefs.handleShow === 'selected' && !isSelected) setSelected(r.id)
                   else setDialog({ id: r.id })

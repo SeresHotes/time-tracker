@@ -163,7 +163,13 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .hs-tab-in .tl-handle i::after, .hs-tab-in-color .tl-handle i::after, .hs-tab-out .tl-handle i::after { content: ''; position: absolute; left: 9px; right: 9px; top: 5px; height: 2px; border-radius: 1px; background: #fff; }
 .hs-tab-in .tl-handle i { background: rgba(255, 255, 255, 0.92); }
 .hs-tab-in .tl-handle i::after { background: var(--c); }
-.hs-tab-in-color .tl-handle i, .hs-tab-out .tl-handle i { background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
+.hs-tab-out .tl-handle i { background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
+/* Обводка только с трёх сторон: со стороны границы язычок стоит вровень с краем записи и наружу не выступает. */
+.hs-tab-in-color .tl-handle i { background: var(--c); border: 2px solid var(--bg); height: 14px; }
+.hs-tab-in-color .tl-handle.end i { border-top: 0; }
+.hs-tab-in-color .tl-handle.start i { border-bottom: 0; }
+.hs-tab-in-color .tl-handle i::after { left: 7px; right: 7px; }
+.hs-tab-in-color .tl-handle.start i::after { top: 6px; }
 .hg-inside .tl-handle.end i { border-radius: 0 0 8px 8px; }
 .hg-inside .tl-handle.start i { border-radius: 8px 8px 0 0; }
 .hs-tab-out .tl-handle.end i { border-radius: 8px 8px 0 0; }
