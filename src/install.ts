@@ -47,8 +47,20 @@ export async function diagnose(): Promise<string> {
     manifest = 'не загрузился'
   }
   const sw = await navigator.serviceWorker?.getRegistration()
+  // Где теряется ссылка: в кэше service worker, по дороге из сети или уже в самой странице.
+  const hasLink = async (url: string) => {
+    try {
+      const r = await fetch(url, { cache: 'no-store' })
+      return /rel="manifest"/.test(await r.text()) ? 'есть' : 'НЕТ'
+    } catch {
+      return 'не загрузилась'
+    }
+  }
+  const fromCache = await hasLink(import.meta.env.BASE_URL)
+  const fromNetwork = await hasLink(`${import.meta.env.BASE_URL}index.html?nocache=${Date.now()}`)
   return [
     `Ссылка на манифест в странице: ${manifestLinkWasPresent ? 'была' : 'НЕ БЫЛО, добавлена приложением'}`,
+    `Ссылка в странице из кэша приложения: ${fromCache}, из сети: ${fromNetwork}`,
     `Манифест: ${manifest}`,
     `Service worker: ${sw?.active ? 'работает' : 'нет'}, управляет страницей: ${navigator.serviceWorker?.controller ? 'да' : 'нет'}`,
     `Браузер предложил установку: ${useInstall.getState().prompt ? 'да' : 'нет'}`,
