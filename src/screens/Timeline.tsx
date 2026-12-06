@@ -4,6 +4,7 @@ import { useNow } from '../hooks'
 import { createRange, dragEnd, dragStart, endOf, recordsIn, type EdgeResult, type Range } from '../model/logic'
 import { CELL, DAY, MIN, addDays, floorTo, fmtDate, fmtDay, fmtDur, fmtTime, fromDateInput, startOfDay, toDateInput } from '../model/time'
 import { newId, type Rec } from '../model/types'
+import { HANDLE_STYLES, usePrefs } from '../prefs'
 import { activityOf, useStore } from '../store'
 
 /** Масштаб: получас — 48 пикселей. */
@@ -44,6 +45,8 @@ interface EdgeDrag {
 
 export function Timeline({ initialDay }: { initialDay: number | null }) {
   const { activities, records, apply } = useStore()
+  const prefs = usePrefs()
+  const handleGroup = HANDLE_STYLES.find((h) => h.id === prefs.handleStyle)!.group
   const now = useNow(15_000)
   /** Верх ленты — конец получаса, в котором находится «сейчас». */
   const topTime = floorTo(now, CELL) + CELL
@@ -59,6 +62,8 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
   const [draft, setDraft] = useState<Range | null>(null)
   const [dialog, setDialog] = useState<'new' | { id: string } | null>(null)
   const [drag, setDrag] = useState<EdgeDrag | null>(null)
+  /** Запись, выбранная тапом, — в режиме «ручки только у выбранной». */
+  const [selected, setSelected] = useState<string | null>(null)
 
   const press = useRef<Press | null>(null)
   const dragRef = useRef<EdgeDrag | null>(null)
@@ -211,6 +216,11 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
   const onTrackClick = (e: React.MouseEvent) => {
     if (dialog || (e.target as HTMLElement).closest('[data-rec]')) return
     if (performance.now() - skipClick.current < 400) return
+    if (selected) {
+      // Тап мимо выбранной записи только снимает выделение.
+      setSelected(null)
+      return
+    }
     // Тап, которым остановили инерционную прокрутку, записью не считается.
     if (performance.now() - lastScroll.current < 150) return
     const t = timeAtClientY(e.clientY)
@@ -338,7 +348,7 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
 
       <div className="tl-scroll" ref={scroller} onScroll={onScroll} onContextMenu={(e) => e.preventDefault()}>
         <div
-          className="tl-track"
+          className={`tl-track hs-${prefs.handleStyle} hg-${handleGroup} hp-${prefs.handlePos}`}
           style={{ height: PAD + days * DAY * PX_MS }}
           onPointerDown={onTrackDown}
           onPointerMove={onTrackMove}
@@ -355,17 +365,36 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
             </div>
           ))}
 
-          {visible.map((r) => {
+          {visible.map((r, i) => {
             const a = activityOf(activities, r.activityId)
             const end = endOf(r, now)
             const h = Math.max(3, (end - r.start) * PX_MS)
+            const isSelected = selected === r.id
+            const withHandles = prefs.handleShow === 'always' || isSelected
+            const prev = visible[i - 1]
+            const next = visible[i + 1]
+            const cls = [
+              'tl-rec',
+              h < 20 && 'tiny',
+              h < 30 && 'short',
+              h >= 40 && 'tall',
+              r.end === null && 'running',
+              isSelected && 'sel',
+              withHandles && 'has-h',
+              // общая граница с соседом: ручкам может понадобиться разъехаться
+              prev && endOf(prev, now) === r.start && 'touch-start',
+              next && next.start === end && 'touch-end',
+            ]
             return (
               <div
                 key={r.id}
                 data-rec
-                className={'tl-rec' + (h < 20 ? ' tiny' : '') + (r.end === null ? ' running' : '')}
-                style={{ top: yOf(end), height: h, background: a.color }}
-                onClick={() => setDialog({ id: r.id })}
+                className={cls.filter(Boolean).join(' ')}
+                style={{ top: yOf(end), height: h, background: a.color, '--c': a.color } as React.CSSProperties}
+                onClick={() => {
+                  if (prefs.handleShow === 'selected' && !isSelected) setSelected(r.id)
+                  else setDialog({ id: r.id })
+                }}
               >
                 {h >= 14 && (
                   <div className="tl-rec-text">
@@ -377,20 +406,21 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
                     </span>
                   </div>
                 )}
-                {(['end', 'start'] as const).map((edge) => (
-                  <div
-                    key={edge}
-                    data-handle={edge}
-                    className={'tl-handle ' + edge}
-                    onClick={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => onHandleDown(e, r, edge)}
-                    onPointerMove={onHandleMove}
-                    onPointerUp={onHandleUp}
-                    onPointerCancel={onHandleCancel}
-                  >
-                    <i />
-                  </div>
-                ))}
+                {withHandles &&
+                  (['end', 'start'] as const).map((edge) => (
+                    <div
+                      key={edge}
+                      data-handle={edge}
+                      className={'tl-handle ' + edge}
+                      onClick={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => onHandleDown(e, r, edge)}
+                      onPointerMove={onHandleMove}
+                      onPointerUp={onHandleUp}
+                      onPointerCancel={onHandleCancel}
+                    >
+                      <i />
+                    </div>
+                  ))}
               </div>
             )
           })}

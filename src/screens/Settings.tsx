@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { HANDLE_STYLES, usePrefs, type Prefs } from '../prefs'
 import { useStore, type Backup } from '../store'
 import { checkForUpdate } from '../update'
 
@@ -6,6 +7,7 @@ export function Settings() {
   const { activities, records, saveActivity, exportData, importData } = useStore()
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
+  const prefs = usePrefs()
   const [updateMsg, setUpdateMsg] = useState('')
   const archived = activities.filter((a) => a.archived)
 
@@ -65,6 +67,34 @@ export function Settings() {
           }}
         />
         {message && <p className="hint">{message}</p>}
+      </div>
+
+      <h2>Расписание</h2>
+      <div className="card pad">
+        <label className="field">
+          <span>Вид ручек для границ записи</span>
+          <select className="input" value={prefs.handleStyle} onChange={(e) => prefs.set({ handleStyle: e.target.value as Prefs['handleStyle'] })}>
+            {HANDLE_STYLES.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Где стоят ручки</span>
+          <select className="input" value={prefs.handlePos} onChange={(e) => prefs.set({ handlePos: e.target.value as Prefs['handlePos'] })}>
+            <option value="sides">По краям</option>
+            <option value="center">По центру</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Когда показывать ручки</span>
+          <select className="input" value={prefs.handleShow} onChange={(e) => prefs.set({ handleShow: e.target.value as Prefs['handleShow'] })}>
+            <option value="always">Всегда</option>
+            <option value="selected">Только у выбранной записи (первый тап выбирает, второй открывает)</option>
+          </select>
+        </label>
       </div>
 
       {archived.length > 0 && (

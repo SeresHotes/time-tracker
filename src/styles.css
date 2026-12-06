@@ -120,12 +120,68 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .tl-rec.tiny .tl-rec-text { font-size: 0.7rem; }
 .tl-rec-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .tl-rec-time { opacity: 0.9; font-variant-numeric: tabular-nums; }
-/* Ручки: конец записи — справа на верхней границе, начало — слева на нижней.
-   Так у двух записей с общей границей ручки не накладываются. */
+.tl-rec.sel { outline: 3px solid var(--text); outline-offset: 1px; z-index: 5; }
+
+/* Ручки для границ записи. Вид (hs-*), место (hp-*) и группа (hg-*) задаются классами на .tl-track.
+   Группа определяет, где лежит зона захвата: edge — на самой границе, inside — внутри своей записи,
+   outside — снаружи, rail — на скобке справа. У inside/outside/rail зоны соседей на общей границе не пересекаются. */
 .tl-handle { position: absolute; z-index: 4; width: 56px; height: 32px; display: grid; place-items: center; touch-action: none; cursor: ns-resize; }
-.tl-handle.end { top: -16px; right: 14%; }
-.tl-handle.start { bottom: -16px; left: 14%; }
-.tl-handle i { width: 30px; height: 7px; border-radius: 4px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.tl-handle i { display: block; position: relative; }
+
+.hg-edge .tl-handle.end { top: -16px; }
+.hg-edge .tl-handle.start { bottom: -16px; }
+.hg-inside .tl-handle.end, .hg-rail .tl-handle.end { top: 0; align-items: start; }
+.hg-inside .tl-handle.start, .hg-rail .tl-handle.start { bottom: 0; align-items: end; }
+.hg-outside .tl-handle.end { top: -32px; align-items: end; }
+.hg-outside .tl-handle.start { bottom: -32px; align-items: start; }
+
+/* По краям: конец — справа, начало — слева; у ручек внутри записи текст уходит в две строки, а ручки вправо. */
+.hp-sides .tl-handle.end { right: 14%; }
+.hp-sides .tl-handle.start { left: 14%; }
+.hp-sides.hg-inside .tall.has-h .tl-rec-text { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; max-height: 40px; }
+.hp-sides.hg-inside .tall .tl-handle { left: auto; right: 8%; }
+.hp-sides.hg-inside .tl-rec:not(.tall) .tl-handle.end { right: auto; left: calc(50% + 2px); }
+.hp-sides.hg-inside .tl-rec:not(.tall) .tl-handle.start { left: calc(50% - 58px); }
+
+/* По центру: ручки разъезжаются в стороны только там, где иначе наложились бы. */
+.hp-center .tl-handle { left: calc(50% - 28px); }
+.hp-center.hg-inside .tl-rec:not(.tall) .tl-handle.end,
+.hp-center.hg-edge .short .tl-handle.end,
+.hp-center.hg-edge .touch-end .tl-handle.end { margin-left: 26px; }
+.hp-center.hg-inside .tl-rec:not(.tall) .tl-handle.start,
+.hp-center.hg-edge .short .tl-handle.start,
+.hp-center.hg-edge .touch-start .tl-handle.start { margin-left: -26px; }
+
+/* Скобка: запись сужается, справа линия её цвета с ручками на концах. */
+.hg-rail .tl-rec.has-h { right: 46px; }
+.hg-rail .tl-rec.has-h::after { content: ''; position: absolute; right: -24px; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--c); opacity: 0.75; }
+.hs-rail-dot .tl-rec.has-h::after { width: 5px; right: -25px; opacity: 0.6; }
+.tl-track.hg-rail .tl-handle.end, .tl-track.hg-rail .tl-handle.start { left: auto; right: -50px; margin-left: 0; }
+.hg-rail .short .tl-handle.end { margin-right: -13px; }
+.hg-rail .short .tl-handle.start { margin-right: 13px; }
+
+.hs-bar .tl-handle i { width: 30px; height: 7px; border-radius: 4px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.hs-dot .tl-handle i { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c); box-shadow: 0 0 0 2px var(--bg); }
+
+.hs-tab-in .tl-handle i, .hs-tab-in-color .tl-handle i, .hs-tab-out .tl-handle i { width: 38px; height: 13px; }
+.hs-tab-in .tl-handle i::after, .hs-tab-in-color .tl-handle i::after, .hs-tab-out .tl-handle i::after { content: ''; position: absolute; left: 9px; right: 9px; top: 5px; height: 2px; border-radius: 1px; background: #fff; }
+.hs-tab-in .tl-handle i { background: rgba(255, 255, 255, 0.92); }
+.hs-tab-in .tl-handle i::after { background: var(--c); }
+.hs-tab-in-color .tl-handle i, .hs-tab-out .tl-handle i { background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
+.hg-inside .tl-handle.end i { border-radius: 0 0 8px 8px; }
+.hg-inside .tl-handle.start i { border-radius: 8px 8px 0 0; }
+.hs-tab-out .tl-handle.end i { border-radius: 8px 8px 0 0; }
+.hs-tab-out .tl-handle.start i { border-radius: 0 0 8px 8px; }
+
+.hs-arrow-out .tl-handle i, .hs-arrow-in .tl-handle i, .hs-arrows .tl-handle i { width: 36px; height: 14px; margin: 3px 0; border-radius: 8px !important; background: rgba(0, 0, 0, 0.3); display: grid; place-items: center; align-content: center; }
+.hs-arrows .tl-handle i { height: 18px; gap: 2px; }
+.hs-arrow-out .tl-handle i::after, .hs-arrow-in .tl-handle i::after, .hs-arrows .tl-handle i::before, .hs-arrows .tl-handle i::after { content: ''; width: 6px; height: 6px; border-left: 2px solid #fff; border-top: 2px solid #fff; }
+.hs-arrow-out .tl-handle.end i::after, .hs-arrow-in .tl-handle.start i::after, .hs-arrows .tl-handle i::before { transform: translateY(2px) rotate(45deg); }
+.hs-arrow-out .tl-handle.start i::after, .hs-arrow-in .tl-handle.end i::after, .hs-arrows .tl-handle i::after { transform: translateY(-2px) rotate(225deg); }
+
+.hg-rail .tl-handle i { margin: 1px 0; background: var(--c); border: 2px solid #fff; }
+.hs-rail-pill .tl-handle i { width: 24px; height: 11px; border-radius: 6px; }
+.hs-rail-dot .tl-handle i { width: 18px; height: 18px; border-radius: 50%; border-width: 3px; }
 .tl-draft { position: absolute; z-index: 2; left: calc(var(--gutter) + 2px); right: 8px; border-radius: 8px; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); pointer-events: none; overflow: hidden; }
 .tl-draft span { display: block; padding: 2px 8px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
 .tl-now { position: absolute; z-index: 3; left: 0; right: 0; height: 0; border-top: 2px solid var(--now); pointer-events: none; }
@@ -171,3 +227,7 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .row.center { align-items: center; margin-top: 0; }
 .row.center .btn { flex: none; }
 .row.center .hint { margin: 0; }
+.field { display: block; margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field span { display: block; font-size: 0.85rem; color: var(--text-2); margin-bottom: 6px; }
+select.input { appearance: auto; }
