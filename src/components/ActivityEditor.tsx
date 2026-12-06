@@ -1,15 +1,22 @@
 import { useState } from 'react'
-import { COLORS, ICONS, newId, type Activity } from '../model/types'
+import { COLORS, ICONS, MAIN_COLORS, PALETTE_COLUMNS, inkOn, newId, type Activity } from '../model/types'
 import { useStore } from '../store'
 import { EmojiPicker } from './EmojiPicker'
 import { Sheet } from './Sheet'
+
+/** Цвет для нового занятия: первый из насыщенных тонов, который ещё не занят. */
+function freeColor(used: string[]): string {
+  // Берём тона через один-два по кругу, чтобы соседние занятия заметно различались.
+  const order = MAIN_COLORS.map((_, i) => MAIN_COLORS[(i * 5 + 7) % MAIN_COLORS.length])
+  return order.find((c) => !used.includes(c)) ?? order[used.length % order.length]
+}
 
 /** Создание и правка занятия: название, иконка, цвет. */
 export function ActivityEditor({ activity, onClose }: { activity: Activity | null; onClose: () => void }) {
   const { activities, records, saveActivity, removeActivity, moveActivity } = useStore()
   const [name, setName] = useState(activity?.name ?? '')
   const [icon, setIcon] = useState(activity?.icon ?? ICONS[0])
-  const [color, setColor] = useState(activity?.color ?? COLORS[activities.length % COLORS.length])
+  const [color, setColor] = useState(() => activity?.color ?? freeColor(activities.map((a) => a.color)))
 
   const save = () => {
     const order = activity?.order ?? Math.max(-1, ...activities.map((a) => a.order)) + 1
@@ -40,9 +47,10 @@ export function ActivityEditor({ activity, onClose }: { activity: Activity | nul
         </div>
 
         <div className="label">Цвет</div>
-        <div className="swatches">
-          {COLORS.map((c) => (
-            <button key={c} className={'swatch' + (c === color ? ' on' : '')} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
+        <div className="swatches" style={{ gridTemplateColumns: `repeat(${PALETTE_COLUMNS}, 1fr)` }}>
+          {/* Цвет не из палитры (у старых занятий) показываем отдельным квадратиком. */}
+          {(COLORS.includes(color) ? COLORS : [color, ...COLORS]).map((c) => (
+            <button key={c} className={'swatch' + (c === color ? ' on' : '')} style={{ background: c, color: inkOn(c) }} onClick={() => setColor(c)} aria-label={c} />
           ))}
         </div>
 

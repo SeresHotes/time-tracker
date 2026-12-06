@@ -3,7 +3,7 @@ import { RecordDialog } from '../components/RecordDialog'
 import { useNow } from '../hooks'
 import { createRange, dragEnd, dragStart, endOf, recordsIn, type EdgeResult, type Range } from '../model/logic'
 import { CELL, DAY, MIN, addDays, floorTo, fmtDate, fmtDay, fmtDur, fmtTime, fromDateInput, startOfDay, toDateInput } from '../model/time'
-import { newId, type Rec } from '../model/types'
+import { inkOn, newId, type Rec } from '../model/types'
 import { HANDLE_STYLES, usePrefs } from '../prefs'
 import { activityOf, useStore } from '../store'
 
@@ -398,7 +398,7 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
                 key={r.id}
                 data-rec
                 className={cls.filter(Boolean).join(' ')}
-                style={{ top, height: h, background: a.color, '--c': a.color } as React.CSSProperties}
+                style={{ top, height: h, background: a.color, color: inkOn(a.color), '--c': a.color } as React.CSSProperties}
                 onClick={() => {
                   if (prefs.handleShow === 'selected' && !isSelected) setSelected(r.id)
                   else setDialog({ id: r.id })
