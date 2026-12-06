@@ -21,6 +21,12 @@ const SLOP = 10
 /** У краёв экрана при перетаскивании лента прокручивается сама. */
 const EDGE_ZONE = 70
 
+/** Округление до физического пикселя экрана (у телефонов на один CSS-пиксель их больше одного). */
+const snapPx = (v: number) => {
+  const dpr = window.devicePixelRatio || 1
+  return Math.round(v * dpr) / dpr
+}
+
 type Edge = 'start' | 'end'
 
 interface Press {
@@ -368,9 +374,9 @@ export function Timeline({ initialDay }: { initialDay: number | null }) {
           {visible.map((r, i) => {
             const a = activityOf(activities, r.activityId)
             const end = endOf(r, now)
-            // Целые пиксели: иначе края соседних записей и их ручки расходятся на пиксель.
-            const top = Math.round(yOf(end))
-            const h = Math.max(3, Math.round(yOf(r.start)) - top)
+            // Целые пиксели экрана: иначе края соседних записей и их ручки расходятся на пиксель.
+            const top = snapPx(yOf(end))
+            const h = Math.max(3, snapPx(yOf(r.start)) - top)
             const isSelected = selected === r.id
             const withHandles = prefs.handleShow === 'always' || isSelected
             const prev = visible[i - 1]

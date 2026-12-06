@@ -168,6 +168,9 @@ p { margin: 0 0 12px; line-height: 1.45; }
 .hs-tab-in-color .tl-handle i { background: var(--c); border: 2px solid var(--bg); height: 14px; }
 .hs-tab-in-color .tl-handle.end i { border-top: 0; }
 .hs-tab-in-color .tl-handle.start i { border-bottom: 0; }
+/* У записи по краю тёмная обводка в 1px: язычки начинаются сразу под ней, а не поверх неё. */
+.hs-tab-in .tl-handle.end i, .hs-tab-in-color .tl-handle.end i { margin-top: 1px; }
+.hs-tab-in .tl-handle.start i, .hs-tab-in-color .tl-handle.start i { margin-bottom: 1px; }
 .hs-tab-in-color .tl-handle i::after { left: 7px; right: 7px; }
 .hs-tab-in-color .tl-handle.start i::after { top: 6px; }
 .hg-inside .tl-handle.end i { border-radius: 0 0 8px 8px; }
